@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Registration - Kafal Cooperative Society</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="member-auth member-register">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">
+                <img src="images/logo svg.svg" alt="Kafal Cooperative Society Logo" onerror="this.style.display='none'">
+                Kafal Cooperative Society
+            </a>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="about.html">About Us</a>
+                <a href="events.html">Events</a>
+                <a href="services.html">Services</a>
+                <div class="nav-actions">
+                    <div class="notification-bell" onclick="toggleNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge">3</span>
+                        <div class="notification-dropdown" id="notificationDropdown">
+                            <div class="notification-header">
+                                <h3>Notifications</h3>
+                                <span class="mark-all-read" onclick="markAllRead()">Mark all as read</span>
+                            </div>
+                            <div class="notification-list">
+                                <div class="notification-item unread">
+                                    <div class="notification-icon">
+                                        <i class="fas fa-credit-card"></i>
+                                    </div>
+                                    <div class="notification-content">
+                                        <h4>Card Payment Received</h4>
+                                        <p>Your account has been credited with ₹5,000</p>
+                                        <span class="notification-time">2 minutes ago</span>
+                                    </div>
+                                </div>
+                                <div class="notification-item unread">
+                                    <div class="notification-icon">
+                                        <i class="fas fa-shield-alt"></i>
+                                    </div>
+                                    <div class="notification-content">
+                                        <h4>Security Alert</h4>
+                                        <p>New login detected from Chrome browser</p>
+                                        <span class="notification-time">15 minutes ago</span>
+                                    </div>
+                                </div>
+                                <div class="notification-item unread">
+                                    <div class="notification-icon">
+                                        <i class="fas fa-percentage"></i>
+                                    </div>
+                                    <div class="notification-content">
+                                        <h4>Interest Credited</h4>
+                                        <p>Monthly interest of ₹250 has been added</p>
+                                        <span class="notification-time">1 hour ago</span>
+                                    </div>
+                                </div>
+                                <div class="notification-item">
+                                    <div class="notification-icon">
+                                        <i class="fas fa-mobile-alt"></i>
+                                    </div>
+                                    <div class="notification-content">
+                                        <h4>Mobile Recharge</h4>
+                                        <p>Recharge of ₹299 completed successfully</p>
+                                        <span class="notification-time">Yesterday</span>
+                                    </div>
+                                </div>
+                                <div class="notification-item">
+                                    <div class="notification-icon">
+                                        <i class="fas fa-gift"></i>
+                                    </div>
+                                    <div class="notification-content">
+                                        <h4>Welcome Bonus</h4>
+                                        <p>You've received a ₹500 welcome bonus!</p>
+                                        <span class="notification-time">2 days ago</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="notification-footer">
+                                <a href="#" class="view-all-btn">View All Notifications</a>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="member-login.html" class="btn btn-primary">Login</a>
+                </div>
+            </div>
+            <button class="menu-toggle" aria-label="Toggle menu">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Registration Section -->
+    <section class="auth-section">
+        <div class="container">
+            <div class="auth-container register">
+                <div class="auth-form-wrapper">
+                    <div class="auth-header">
+                        <h1>Create Member Account</h1>
+                        <p>Join Kafal Cooperative Society and start your financial journey</p>
+                    </div>
+                    
+                    <form class="auth-form" id="memberRegisterForm" data-custom-handler="true">
+                        <div class="form-group">
+                            <label for="username">Username</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-user-circle"></i>
+                                <input type="text" id="username" name="username" placeholder="Choose a unique username" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="firstName">First Name</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-user"></i>
+                                    <input type="text" id="firstName" name="firstName" placeholder="Enter first name" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="lastName">Last Name</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-user"></i>
+                                    <input type="text" id="lastName" name="lastName" placeholder="Enter last name" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" id="email" name="email" placeholder="Enter your email" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="phone">Phone Number</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-phone"></i>
+                                    <input type="tel" id="phone" name="phone" placeholder="Enter phone number" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="dateOfBirth">Date of Birth</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-calendar"></i>
+                                    <input type="date" id="dateOfBirth" name="dateOfBirth" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="gender">Gender</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-venus-mars"></i>
+                                    <select id="gender" name="gender" required>
+                                        <option value="">Select gender</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="occupation">Occupation</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-briefcase"></i>
+                                    <input type="text" id="occupation" name="occupation" placeholder="Enter occupation" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="annualIncome">Annual Income</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-rupee-sign"></i>
+                                    <input type="number" id="annualIncome" name="annualIncome" placeholder="Enter annual income" min="0" step="0.01" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="idProofType">ID Proof Type</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-id-card"></i>
+                                    <select id="idProofType" name="idProofType" required>
+                                        <option value="">Select ID proof</option>
+                                        <option value="Aadhaar">Aadhaar</option>
+                                        <option value="PAN">PAN</option>
+                                        <option value="Passport">Passport</option>
+                                        <option value="Voter ID">Voter ID</option>
+                                        <option value="Driving License">Driving License</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="idProofNumber">ID Proof Number</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-hashtag"></i>
+                                <input type="text" id="idProofNumber" name="idProofNumber" placeholder="Enter ID proof number" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="address">Address</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <textarea id="address" name="address" placeholder="Enter your complete address" rows="3" required></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="accountType">Account Type</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-piggy-bank"></i>
+                                    <select id="accountType" name="accountType" required>
+                                        <option value="">Select account type</option>
+                                        <option value="Savings">Savings Account</option>
+                                        <option value="Current">Current Account</option>
+                                        <option value="Fixed Deposit">Fixed Deposit Account</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="initialDeposit">Initial Deposit</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-rupee-sign"></i>
+                                    <input type="number" id="initialDeposit" name="initialDeposit" placeholder="Minimum ₹1000" min="1000" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="password">Password</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-lock"></i>
+                                    <input type="password" id="password" name="password" placeholder="Create password" required>
+                                    <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="pin">Transaction PIN (4 digits)</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-key"></i>
+                                    <input type="password" id="pin" name="pin" placeholder="4-digit PIN" pattern="\d{4}" maxlength="4" required>
+                                    <button type="button" class="password-toggle" onclick="togglePassword('pin')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="confirmPassword">Confirm Password</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm password" required>
+                                <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="form-options">
+                            <label class="checkbox-wrapper">
+                                <input type="checkbox" name="terms" required>
+                                <span class="checkmark"></span>
+                                I agree to the <a href="#">Terms & Conditions</a> and <a href="#">Privacy Policy</a>
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-full">
+                            <i class="fas fa-user-plus"></i>
+                            Create Account
+                        </button>
+                    </form>
+                    
+                    <div class="auth-footer">
+                        <p>Already have an account? <a href="member-login.html">Login here</a></p>
+                    </div>
+                </div>
+                
+                <div class="auth-info">
+                    <div class="info-card">
+                        <i class="fas fa-gift"></i>
+                        <h3>Welcome Bonus</h3>
+                        <p>Get ₹500 bonus on your first deposit of ₹10,000 or more.</p>
+                    </div>
+                    <div class="info-card">
+                        <i class="fas fa-credit-card"></i>
+                        <h3>Free Debit Card</h3>
+                        <p>Receive a complimentary debit card with your new account.</p>
+                    </div>
+                    <div class="info-card">
+                        <i class="fas fa-percentage"></i>
+                        <h3>High Interest</h3>
+                        <p>Earn up to 7% annual interest on your savings account.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h3>Accounts</h3>
+                    <ul>
+                        <li><a href="#">Savings Account</a></li>
+                        <li><a href="#">Current Account</a></li>
+                        <li><a href="#">Salary Account</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h3>Services</h3>
+                    <ul>
+                        <li><a href="services.html">Loans</a></li>
+                        <li><a href="services.html">Cards</a></li>
+                        <li><a href="services.html">Investments</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h3>Company</h3>
+                    <ul>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="events.html">Events</a></li>
+                        <li><a href="#">Careers</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h3>Contact</h3>
+                    <ul>
+                        <li><a href="#">Customer Care</a></li>
+                        <li><a href="#">Branch Locator</a></li>
+                        <li>24x7 Helpline: 1800 123 4567</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 Kafal Cooperative Society. All rights reserved.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const form = document.getElementById('memberRegisterForm');
+        if (!form) return;
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            // Clear previous error styles
+            Array.from(form.querySelectorAll('input, select, textarea')).forEach(el => el.style.borderColor = '#e5e7eb');
+
+            const pwd = document.getElementById('password').value;
+            const cpwd = document.getElementById('confirmPassword').value;
+            if (pwd !== cpwd) {
+                window.kafalAPI.showNotification('Passwords do not match', 'error');
+                document.getElementById('password').style.borderColor = '#ef4444';
+                document.getElementById('confirmPassword').style.borderColor = '#ef4444';
+                return;
+            }
+
+            // Basic required-field validation using existing helper if available
+            if (typeof validateForm === 'function' && !validateForm('memberRegisterForm')) {
+                return;
+            }
+
+            const normalizePhone = (p) => {
+                // Convert to E.164: keep digits, allow optional +, default to +91 for 10-digit local numbers
+                const raw = p.trim();
+                const digits = raw.replace(/\D/g, '');
+                // If already has country code and starts with 91 and length >= 12, keep + and digits
+                if (raw.startsWith('+')) {
+                    return `+${digits}`;
+                }
+                // If user entered 10 digits, prefix +91
+                if (digits.length === 10) {
+                    return `+91${digits}`;
+                }
+                // If user entered leading 0 with 10+ digits, drop leading 0 then prefix +91 when 10 left
+                const noLeadZero = digits.replace(/^0+/, '');
+                if (noLeadZero.length === 10) {
+                    return `+91${noLeadZero}`;
+                }
+                return `+${digits}`; // fallback
+            };
+
+            const idProofType = document.getElementById('idProofType').value;
+            const idProofNumber = document.getElementById('idProofNumber').value.trim();
+            const aadhaarNumber = idProofType === 'Aadhaar' ? idProofNumber.replace(/\s/g, '') : '';
+
+            const payload = {
+                username: document.getElementById('username').value.trim(),
+                first_name: document.getElementById('firstName').value.trim(),
+                last_name: document.getElementById('lastName').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                phone: normalizePhone(document.getElementById('phone').value),
+                address: document.getElementById('address').value.trim(),
+                date_of_birth: document.getElementById('dateOfBirth').value,
+                gender: document.getElementById('gender').value,
+                occupation: document.getElementById('occupation').value.trim(),
+                annual_income: parseFloat(document.getElementById('annualIncome').value),
+                aadhaar_number: aadhaarNumber,
+                id_proof_type: idProofType,
+                id_proof_number: idProofNumber,
+                password: pwd,
+                pin: document.getElementById('pin').value,
+                requested_account_type: document.getElementById('accountType').value
+            };
+
+            // Additional client-side checks to avoid backend validation errors
+            const errors = [];
+            if (payload.username.length < 3) {
+                errors.push({ field: 'username', msg: 'Username must be at least 3 characters' });
+            }
+            if (idProofType === 'Aadhaar' && !/^\d{12}$/.test(aadhaarNumber)) {
+                errors.push({ field: 'idProofNumber', msg: 'Aadhaar number must be exactly 12 digits' });
+            }
+            if (!/^\d{4}$/.test(payload.pin)) {
+                errors.push({ field: 'pin', msg: 'PIN must be exactly 4 digits' });
+            }
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(payload.email)) {
+                errors.push({ field: 'email', msg: 'Enter a valid email address' });
+            }
+            if (!/^\+?[1-9]\d{1,14}$/.test(payload.phone)) {
+                errors.push({ field: 'phone', msg: 'Enter a valid phone number in international format' });
+            }
+            if (!payload.address || payload.address.length < 10) {
+                errors.push({ field: 'address', msg: 'Address must be at least 10 characters' });
+            }
+            if (isNaN(payload.annual_income) || payload.annual_income < 0) {
+                errors.push({ field: 'annualIncome', msg: 'Annual income must be a positive number' });
+            }
+            if (!payload.gender) {
+                errors.push({ field: 'gender', msg: 'Please select a gender' });
+            }
+            if (!payload.id_proof_type) {
+                errors.push({ field: 'idProofType', msg: 'Please select ID proof type' });
+            }
+            if (!payload.id_proof_number || payload.id_proof_number.length < 5) {
+                errors.push({ field: 'idProofNumber', msg: 'Enter a valid ID proof number' });
+            }
+
+            if (errors.length) {
+                // Highlight problematic fields
+                errors.forEach(ei => {
+                    const map = {
+                        annualIncome: 'annualIncome'
+                    };
+                    const el = document.getElementById(map[ei.field] || ei.field);
+                    if (el) el.style.borderColor = '#ef4444';
+                });
+                window.kafalAPI.showNotification(errors[0].msg, 'error');
+                return;
+            }
+
+            try {
+                window.kafalAPI.showLoading(true);
+                const res = await window.kafalAPI.registerMember(payload);
+                if (res && res.success) {
+                    window.kafalAPI.showNotification('Registration request submitted successfully', 'success');
+                    form.reset();
+                    setTimeout(() => { window.location.href = 'member-login.html'; }, 1200);
+                } else {
+                    // Show detailed validation errors if provided by backend
+                    if (res && res.errors && Array.isArray(res.errors) && res.errors.length) {
+                        const mapParamToId = (p) => ({
+                            first_name: 'firstName',
+                            last_name: 'lastName',
+                            email: 'email',
+                            phone: 'phone',
+                            address: 'address',
+                            date_of_birth: 'dateOfBirth',
+                            gender: 'gender',
+                            occupation: 'occupation',
+                            annual_income: 'annualIncome',
+                            id_proof_type: 'idProofType',
+                            id_proof_number: 'idProofNumber',
+                            password: 'password'
+                        })[p] || p;
+                        // Highlight all invalid fields
+                        res.errors.forEach(err => {
+                            const id = mapParamToId(err.param);
+                            const el = document.getElementById(id);
+                            if (el) el.style.borderColor = '#ef4444';
+                        });
+                        const first = res.errors[0];
+                        const message = first.msg || res.message || 'Validation failed';
+                        window.kafalAPI.showNotification(message, 'error');
+                    } else {
+                        const msg = (res && res.message) ? res.message : 'Registration failed';
+                        window.kafalAPI.showNotification(msg, 'error');
+                    }
+                }
+            } catch (err) {
+                window.kafalAPI.showNotification(err.message || 'Registration failed', 'error');
+            } finally {
+                window.kafalAPI.showLoading(false);
+            }
+        });
+    });
+    </script>
+</body>
+</html>

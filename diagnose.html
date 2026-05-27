@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnosis Tool</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 4px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        .warning { background: #fff3cd; color: #856404; }
+        button { padding: 10px 20px; margin: 5px; background: #007bff; color: white; border: none; cursor: pointer; }
+        .log { background: #f8f9fa; padding: 10px; font-family: monospace; max-height: 400px; overflow-y: auto; }
+        pre { white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Kafal Cooperative Diagnosis Tool</h1>
+    
+    <div id="pageInfo" class="status info">
+        <strong>Page Loaded:</strong> <span id="loadTime"></span><br>
+        <strong>Refresh Count:</strong> <span id="refreshCount">0</span><br>
+        <strong>Current URL:</strong> <span id="currentUrl"></span>
+    </div>
+    
+    <div>
+        <h3>Quick Tests:</h3>
+        <button onclick="testServer()">Test Server Connection</button>
+        <button onclick="testTokens()">Check Authentication Tokens</button>
+        <button onclick="testMemberLogin()">Test Member Login</button>
+        <button onclick="testAdminLogin()">Test Admin Login</button>
+        <button onclick="clearAllData()">Clear All Data</button>
+    </div>
+    
+    <div>
+        <h3>Navigation:</h3>
+        <button onclick="goTo('test-login.html')">Go to Login Test</button>
+        <button onclick="goTo('member-dashboard.html')">Go to Member Dashboard</button>
+        <button onclick="goTo('admin-dashboard.html')">Go to Admin Dashboard</button>
+        <button onclick="goTo('debug-dashboard.html')">Go to Debug Dashboard</button>
+    </div>
+    
+    <div id="results"></div>
+    <div>
+        <h3>Diagnostic Log:</h3>
+        <div id="log" class="log"></div>
+    </div>
+
+    <script src="assets/js/api.js"></script>
+    <script>
+        // Track refreshes
+        let refreshCount = parseInt(sessionStorage.getItem('diag_refresh_count') || '0') + 1;
+        sessionStorage.setItem('diag_refresh_count', refreshCount.toString());
+        
+        document.getElementById('loadTime').textContent = new Date().toLocaleString();
+        document.getElementById('refreshCount').textContent = refreshCount;
+        document.getElementById('currentUrl').textContent = window.location.href;
+        
+        if (refreshCount > 3) {
+            showResult(`⚠️ This page has been loaded ${refreshCount} times. This might indicate a redirect loop!`, 'warning');
+        }
+        
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.innerHTML += `[${timestamp}] ${message}\n`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+        
+        function showResult(message, type = 'info') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `status ${type}`;
+            div.innerHTML = message;
+            results.appendChild(div);
+            log(message.replace(/<[^>]*>/g, '')); // Log without HTML
+        }
+        
+        async function testServer() {
+            log('Testing server connection...');
+            try {
+                const response = await fetch('http://localhost:3000/health');
+                const data = await response.json();
+                if (data.status === 'OK') {
+                    showResult(`✅ Server is online! Uptime: ${Math.floor(data.uptime)}s`, 'success');
+                } else {
+                    showResult('❌ Server responded but status is not OK', 'error');
+                }
+            } catch (error) {
+                showResult(`❌ Server is offline or unreachable: ${error.message}`, 'error');
+            }
+        }
+        
+        function testTokens() {
+            log('Checking stored tokens...');
+            const tokens = {
+                auth_token: localStorage.getItem('auth_token'),
+                member_auth_token: localStorage.getItem('member_auth_token'),
+                auth_role: localStorage.getItem('auth_role')
+            };
+            
+            let hasValidToken = false;
+            let message = '<strong>Token Status:</strong><br>';
+            
+            for (const [key, value] of Object.entries(tokens)) {
+                if (value) {
+                    try {
+                        const parts = value.split('.');
+                        const payload = JSON.parse(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/')));
+                        message += `✅ ${key}: Valid (Type: ${payload.type}, Email: ${payload.email})<br>`;
+                        hasValidToken = true;
+                    } catch (e) {
+                        message += `❌ ${key}: Invalid or corrupted<br>`;
+                    }
+                } else {
+                    message += `⭕ ${key}: Not found<br>`;
+                }
+            }
+            
+            showResult(message, hasValidToken ? 'success' : 'warning');
+        }
+        
+        async function testMemberLogin() {
+            log('Testing member login...');
+            try {
+                const response = await window.kafalAPI.memberLogin('test2@example.com', 'member123');
+                if (response.success) {
+                    showResult('✅ Member login successful!', 'success');
+                } else {
+                    showResult(`❌ Member login failed: ${response.message}`, 'error');
+                }
+            } catch (error) {
+                showResult(`❌ Member login error: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testAdminLogin() {
+            log('Testing admin login...');
+            try {
+                const response = await window.kafalAPI.adminLogin('admin', 'admin123');
+                if (response.success) {
+                    showResult('✅ Admin login successful!', 'success');
+                } else {
+                    showResult(`❌ Admin login failed: ${response.message}`, 'error');
+                }
+            } catch (error) {
+                showResult(`❌ Admin login error: ${error.message}`, 'error');
+            }
+        }
+        
+        function clearAllData() {
+            localStorage.clear();
+            sessionStorage.clear();
+            if (window.kafalAPI) window.kafalAPI.clearTokens();
+            showResult('🗑️ All data cleared!', 'info');
+            log('All localStorage and sessionStorage data cleared');
+        }
+        
+        function goTo(page) {
+            log(`Navigating to ${page}`);
+            window.location.href = page;
+        }
+        
+        // Monitor for redirects
+        const originalReplace = window.location.replace;
+        window.location.replace = function(...args) {
+            log(`🔄 REDIRECT DETECTED: ${args[0]}`);
+            showResult(`🔄 Redirect attempt detected: ${args[0]}`, 'warning');
+            // Uncomment next line to allow redirect:
+            // return originalReplace.apply(this, args);
+        };
+        
+        log('Diagnosis tool loaded');
+        log('If you see repeated "Page Loaded" timestamps, you have a refresh loop');
+    </script>
+</body>
+</html>

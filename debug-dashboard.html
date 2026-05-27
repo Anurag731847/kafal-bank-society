@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Member Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 4px; }
+        .success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .error { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .info { background: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; }
+        .log { background: #f8f9fa; padding: 10px; font-family: monospace; max-height: 300px; overflow-y: auto; }
+        button { padding: 10px 20px; margin: 5px; background: #007bff; color: white; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Debug Member Dashboard</h1>
+    
+    <div class="status info">
+        <strong>Page Load Time:</strong> <span id="loadTime"></span><br>
+        <strong>Refresh Count:</strong> <span id="refreshCount">0</span><br>
+        <strong>Initialization Status:</strong> <span id="initStatus">Not checked</span>
+    </div>
+    
+    <div>
+        <button onclick="checkAuth()">Check Authentication</button>
+        <button onclick="testAPI()">Test Dashboard API</button>
+        <button onclick="clearTokens()">Clear All Tokens</button>
+        <button onclick="loginTest()">Login Test User</button>
+    </div>
+    
+    <div id="results"></div>
+    <div class="log" id="logs"></div>
+
+    <script src="assets/js/api.js"></script>
+    <script>
+        // Track page loads to detect refresh loops
+        let refreshCount = parseInt(sessionStorage.getItem('debug_refresh_count') || '0') + 1;
+        sessionStorage.setItem('debug_refresh_count', refreshCount.toString());
+        
+        document.getElementById('loadTime').textContent = new Date().toLocaleTimeString();
+        document.getElementById('refreshCount').textContent = refreshCount;
+        
+        // Log function
+        function log(message) {
+            const logs = document.getElementById('logs');
+            const timestamp = new Date().toLocaleTimeString();
+            logs.innerHTML += `[${timestamp}] ${message}\n`;
+            logs.scrollTop = logs.scrollHeight;
+            console.log(message);
+        }
+        
+        // Check if initialization already happened
+        function checkInitialization() {
+            if (window.memberDashboardInitialized) {
+                document.getElementById('initStatus').textContent = 'Already Initialized';
+                log('Dashboard already initialized - this is good!');
+            } else {
+                document.getElementById('initStatus').textContent = 'Not Initialized';
+                log('Dashboard not yet initialized');
+            }
+        }
+        
+        function showResult(message, type = 'info') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `status ${type}`;
+            div.innerHTML = message;
+            results.appendChild(div);
+        }
+        
+        async function checkAuth() {
+            const token = localStorage.getItem('auth_token') || localStorage.getItem('member_auth_token');
+            if (!token) {
+                showResult('No authentication token found', 'error');
+                return;
+            }
+            
+            try {
+                const parts = token.split('.');
+                const payload = JSON.parse(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/')));
+                showResult(`Token found: Type=${payload.type}, Email=${payload.email}`, 'success');
+                log(`Token decoded successfully: ${JSON.stringify(payload)}`);
+            } catch (e) {
+                showResult(`Invalid token: ${e.message}`, 'error');
+                log(`Token decode error: ${e.message}`);
+            }
+        }
+        
+        async function testAPI() {
+            try {
+                const response = await window.kafalAPI.getMemberDashboardSummary();
+                if (response.success) {
+                    showResult('Dashboard API call successful!', 'success');
+                    log(`API response: ${JSON.stringify(response, null, 2)}`);
+                } else {
+                    showResult(`Dashboard API failed: ${response.message}`, 'error');
+                }
+            } catch (error) {
+                showResult(`API error: ${error.message}`, 'error');
+                log(`API error: ${error.message}`);
+            }
+        }
+        
+        async function loginTest() {
+            try {
+                const response = await window.kafalAPI.memberLogin('test2@example.com', 'member123');
+                if (response.success) {
+                    showResult('Login successful!', 'success');
+                    sessionStorage.setItem('member_email_last_login', 'test2@example.com');
+                    log(`Login successful: ${JSON.stringify(response)}`);
+                } else {
+                    showResult(`Login failed: ${response.message}`, 'error');
+                }
+            } catch (error) {
+                showResult(`Login error: ${error.message}`, 'error');
+            }
+        }
+        
+        function clearTokens() {
+            localStorage.clear();
+            sessionStorage.removeItem('debug_refresh_count');
+            showResult('All tokens and debug data cleared', 'info');
+            log('Tokens cleared');
+        }
+        
+        // Monitor for unexpected redirects
+        const originalReplace = window.location.replace;
+        window.location.replace = function(...args) {
+            log(`REDIRECT ATTEMPT: ${args[0]}`);
+            // Comment out the next line to prevent redirect for debugging
+            // return originalReplace.apply(this, args);
+        };
+        
+        // Initial checks
+        checkInitialization();
+        checkAuth();
+        
+        if (refreshCount > 5) {
+            showResult(`WARNING: Page has refreshed ${refreshCount} times! This indicates a refresh loop.`, 'error');
+        }
+        
+        log('Debug page loaded successfully');
+    </script>
+</body>
+</html>

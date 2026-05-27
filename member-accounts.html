@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Management • Kafal Cooperative</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+            color: #334155;
+        }
+        .navbar {
+            background: #ffffff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .page-header {
+            padding: 2rem 0;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            margin-bottom: 2rem;
+            border-radius: 0 0 2rem 2rem;
+        }
+        .card {
+            border: none;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            margin-bottom: 1.5rem;
+        }
+        .account-card {
+            border-left: 4px solid #3b82f6;
+            transition: transform 0.2s;
+        }
+        .account-card:hover {
+            transform: translateY(-3px);
+        }
+        .pill {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .pill.ok { background-color: #dcfce7; color: #166534; }
+        .pill.bad { background-color: #fee2e2; color: #991b1b; }
+        
+        .form-label {
+            font-weight: 500;
+            color: #475569;
+        }
+        .form-control, .form-select {
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid #e2e8f0;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-primary" href="index.html">
+                <img src="images/logo svg.svg" alt="Logo" width="30" height="30" class="d-inline-block align-top me-2">
+                Kafal Cooperative
+            </a>
+            <div class="d-flex align-items-center">
+                <a href="member-dashboard.html" class="btn btn-link text-decoration-none text-muted me-3">
+                    <i class="fa fa-arrow-left"></i> Dashboard
+                </a>
+                <button class="btn btn-outline-danger btn-sm" onclick="return confirmLogout('member')">
+                    <i class="fa fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <header class="page-header">
+        <div class="container text-center">
+            <h1 class="display-6 fw-bold mb-2">Account Management</h1>
+            <p class="lead mb-0 opacity-75">Open and manage your cooperative accounts</p>
+        </div>
+    </header>
+
+    <main class="container pb-5">
+        <div class="row">
+            <!-- Accounts List -->
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4 mt-4 mt-lg-0">
+                    <h3 class="h5 fw-bold mb-0"><i class="fas fa-list-ul me-2 text-primary"></i>My Registered Accounts</h3>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-danger" onclick="showWithdrawalModal()">
+                            <i class="fas fa-hand-holding-usd me-1"></i> Withdraw Cash
+                        </button>
+                        <a href="services.html" class="btn btn-sm btn-primary">
+                            <i class="fas fa-plus-circle me-1"></i> Open New Account
+                        </a>
+                        <button class="btn btn-sm btn-link text-decoration-none" onclick="location.reload()">
+                            <i class="fas fa-sync-alt me-1"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="accountsGrid" class="row g-4">
+                    <!-- Accounts will be rendered here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Withdrawal Modal -->
+    <div id="withdrawalModal" class="modal" style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 500px; margin: 1.75rem auto;">
+            <div class="modal-content border-0 shadow" style="border-radius: 1rem;">
+                <div class="modal-header border-bottom-0 p-4">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-hand-holding-usd me-2 text-danger"></i>Cash Withdrawal</h5>
+                    <button type="button" class="btn-close" onclick="closeWithdrawalModal()"></button>
+                </div>
+                <div class="modal-body p-4 pt-0">
+                    <form id="withdrawalForm">
+                        <div class="mb-3">
+                            <label for="withdrawAccount" class="form-label small text-muted fw-semibold">Select Account</label>
+                            <select id="withdrawAccount" class="form-select" required>
+                                <option value="">Loading accounts...</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="withdrawAmount" class="form-label small text-muted fw-semibold">Withdrawal Amount (₹)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">₹</span>
+                                <input type="number" id="withdrawAmount" class="form-control border-start-0" placeholder="0.00" min="1" max="50000" required>
+                            </div>
+                            <div class="form-text mt-1 text-danger small">Daily limit: ₹50,000</div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="withdrawPin" class="form-label small text-muted fw-semibold">Transaction PIN (4 digits)</label>
+                            <div class="input-wrapper" style="position: relative;">
+                                <input type="password" id="withdrawPin" class="form-control" placeholder="Enter your 4-digit PIN" required pattern="\d{4}" maxlength="4">
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-danger py-2 fw-bold">Confirm Withdrawal</button>
+                            <button type="button" class="btn btn-light py-2" onclick="closeWithdrawalModal()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/member-accounts.js"></script>
+</body>
+</html>

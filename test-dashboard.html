@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Member Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        button { padding: 10px 20px; margin: 10px 0; background: #007bff; color: white; border: none; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .result { background: #f8f9fa; border: 1px solid #dee2e6; padding: 15px; margin: 10px 0; border-radius: 4px; }
+        .success { border-color: #28a745; background-color: #d4edda; }
+        .error { border-color: #dc3545; background-color: #f8d7da; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Member Dashboard Test</h1>
+        
+        <div>
+            <h3>Step 1: Login</h3>
+            <p>Email: <code>test2@example.com</code> | Password: <code>member123</code></p>
+            <button onclick="testLogin()">Test Member Login</button>
+        </div>
+        
+        <div>
+            <h3>Step 2: Test Dashboard</h3>
+            <button onclick="testDashboard()" id="dashboardBtn" disabled>Test Dashboard API</button>
+        </div>
+        
+        <div>
+            <h3>Step 3: Clear Tokens</h3>
+            <button onclick="clearTokens()">Clear All Tokens</button>
+        </div>
+        
+        <div id="results"></div>
+    </div>
+
+    <script>
+        let authToken = null;
+        
+        async function testLogin() {
+            try {
+                const response = await fetch('http://localhost:3000/api/auth/member/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'test2@example.com',
+                        password: 'member123'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    authToken = data.data.token;
+                    localStorage.setItem('auth_token', authToken);
+                    localStorage.setItem('auth_role', 'member');
+                    document.getElementById('dashboardBtn').disabled = false;
+                    showResult('Login successful!', 'success');
+                    showResult(`Token: ${authToken.substring(0, 50)}...`, 'success');
+                } else {
+                    showResult(`Login failed: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showResult(`Login error: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testDashboard() {
+            if (!authToken) {
+                showResult('Please login first', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/members/dashboard-summary', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showResult('Dashboard API successful!', 'success');
+                    showResult(`Dashboard data: ${JSON.stringify(data.data, null, 2)}`, 'success');
+                } else {
+                    showResult(`Dashboard failed: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showResult(`Dashboard error: ${error.message}`, 'error');
+            }
+        }
+        
+        function clearTokens() {
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('member_auth_token');
+            localStorage.removeItem('auth_role');
+            localStorage.removeItem('refresh_token');
+            localStorage.removeItem('member_refresh_token');
+            authToken = null;
+            document.getElementById('dashboardBtn').disabled = true;
+            showResult('All tokens cleared', 'success');
+        }
+        
+        function showResult(message, type) {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `result ${type}`;
+            div.innerHTML = `<pre>${message}</pre>`;
+            results.appendChild(div);
+        }
+        
+        // Check if token exists on page load
+        window.onload = function() {
+            const token = localStorage.getItem('auth_token');
+            if (token) {
+                authToken = token;
+                document.getElementById('dashboardBtn').disabled = false;
+                showResult('Found existing token', 'success');
+            }
+        };
+    </script>
+</body>
+</html>

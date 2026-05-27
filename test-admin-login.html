@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .form-group { margin: 10px 0; }
+        input, button { padding: 10px; margin: 5px; }
+        .result { margin: 20px 0; padding: 10px; border-radius: 4px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h1>Admin Login Test</h1>
+    
+    <form id="loginForm">
+        <div class="form-group">
+            <label>Username:</label>
+            <input type="text" id="username" value="president" required>
+        </div>
+        <div class="form-group">
+            <label>Password:</label>
+            <input type="password" id="password" value="president123" required>
+        </div>
+        <button type="submit">Test Admin Login</button>
+    </form>
+    
+    <div id="result"></div>
+    
+    <script src="assets/js/api.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const resultDiv = document.getElementById('result');
+            
+            console.log('Starting admin login test...');
+            resultDiv.innerHTML = 'Testing admin login...';
+            
+            try {
+                console.log('Calling kafalAPI.adminLogin...');
+                const response = await window.kafalAPI.adminLogin(username, password);
+                console.log('Admin login response:', response);
+                
+                if (response && response.success) {
+                    console.log('Login successful, tokens set!');
+                    console.log('Auth token:', localStorage.getItem('auth_token')?.substring(0, 50) + '...');
+                    console.log('Auth role:', localStorage.getItem('auth_role'));
+                    
+                    resultDiv.innerHTML = `
+                        <div class="result success">
+                            ✅ Login successful!<br>
+                            Admin: ${response.data.admin.name} (${response.data.admin.role})<br>
+                            Token stored: ${localStorage.getItem('auth_token') ? 'Yes' : 'No'}<br>
+                            Role stored: ${localStorage.getItem('auth_role')}<br>
+                            <button onclick="testDashboardRedirect()">Test Dashboard Redirect</button>
+                            <button onclick="testDashboardAPI()">Test Dashboard API</button>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="result error">
+                            ❌ Login failed: ${response?.message || 'Unknown error'}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                resultDiv.innerHTML = `
+                    <div class="result error">
+                        ❌ Login error: ${error.message}
+                    </div>
+                `;
+            }
+        });
+        
+        function testDashboardRedirect() {
+            console.log('Testing dashboard redirect...');
+            console.log('Current tokens:', {
+                auth_token: localStorage.getItem('auth_token'),
+                auth_role: localStorage.getItem('auth_role')
+            });
+            window.location.href = 'admin-dashboard.html';
+        }
+        
+        async function testDashboardAPI() {
+            const resultDiv = document.getElementById('result');
+            try {
+                console.log('Testing dashboard API call...');
+                const response = await window.kafalAPI.getDashboardStats();
+                console.log('Dashboard API response:', response);
+                
+                if (response.success) {
+                    resultDiv.innerHTML += '<br>✅ Dashboard API working!';
+                } else {
+                    resultDiv.innerHTML += '<br>❌ Dashboard API failed: ' + response.message;
+                }
+            } catch (error) {
+                console.error('Dashboard API error:', error);
+                resultDiv.innerHTML += '<br>❌ Dashboard API error: ' + error.message;
+            }
+        }
+        
+        // Check current auth state on load
+        window.addEventListener('load', function() {
+            const token = localStorage.getItem('auth_token');
+            const role = localStorage.getItem('auth_role');
+            
+            if (token && role) {
+                document.getElementById('result').innerHTML = `
+                    <div class="result">
+                        Current auth state:<br>
+                        Token: ${token.substring(0, 50)}...<br>
+                        Role: ${role}<br>
+                        <button onclick="testDashboardRedirect()">Go to Dashboard</button>
+                        <button onclick="clearTokens()">Clear Tokens</button>
+                    </div>
+                `;
+            }
+        });
+        
+        function clearTokens() {
+            localStorage.clear();
+            window.kafalAPI.clearTokens();
+            document.getElementById('result').innerHTML = 'Tokens cleared!';
+        }
+    </script>
+</body>
+</html>
